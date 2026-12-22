@@ -17,7 +17,7 @@
   "labels": ["dependencies"],
   "prHourlyLimit": 20,
   "prConcurrentLimit": 10,
-  "minimumReleaseAge": "20 hours",
+  "minimumReleaseAge": "1 day",
   "osvVulnerabilityAlerts": true,
   "lockFileMaintenance": {
     "description": "Weekly, beside the non-major group: refresh every lockfile within its ranges, so transitive dependencies (where most security alerts sit) move too",
