@@ -17,8 +17,20 @@
   "labels": ["dependencies"],
   "prHourlyLimit": 20,
   "prConcurrentLimit": 10,
-  "minimumReleaseAge": "1 day",
+  "description": [
+    "The age: no version younger than three days goes in by itself, direct or indirect. Whoever takes over an account publishes code that runs in CI and at the next install, and such a release is usually found within hours. Three days, not one: a weekly run early on Monday would take what came out on Saturday night, and npm lets an author withdraw a release for 72 hours. Dependabot waits three days as well.",
+    "The package manager of each repository holds the same age (npmMinimalAgeGate, minimumReleaseAge, global-min-publish-age), also for what is installed by hand. The sync passes it to one that sets none, and holds a lock file refresh for a person where the package manager cannot be seen to obey. The buffer lets the packages of one release, minutes apart, all pass."
+  ],
+  "minimumReleaseAge": "3 days",
+  "minimumReleaseAgeBuffer": "6 hours",
+  "minimumReleaseAgePackageManager": "3 days",
+  "minimumReleaseAgePackageManagerSync": true,
   "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "description": "A security fix opens at once, and merges by itself once it is old enough. A person can merge it sooner; a package manager that refuses it for its age first needs its exact version named as an exception, in the same pull request",
+    "minimumReleaseAge": "3 days",
+    "internalChecksFilter": "flexible"
+  },
   "lockFileMaintenance": {
     "description": "Weekly, beside the non-major group: refresh every lockfile within its ranges, so transitive dependencies (where most security alerts sit) move too",
     "enabled": true,
@@ -29,7 +41,7 @@
   "packageRules": [
     {
       "description": "Automerge minor and patch updates once checks pass; majors always wait for review",
-      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "matchUpdateTypes": ["minor", "patch", "pin"],
       "automerge": true
     },
     {
@@ -40,8 +52,8 @@
       "commitMessagePrefix": "chore: "
     },
     {
-      "description": "Every minor, patch, pin and digest update in one PR a week: one PR's checks instead of one per dependency (each PR's macOS jobs queue for hours on free runners). Security updates keep their own PRs, at once",
-      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "description": "Every minor, patch and pin update in one PR a week: one PR's checks instead of one per dependency (each PR's macOS jobs queue for hours on free runners). Security updates keep their own PRs, at once",
+      "matchUpdateTypes": ["minor", "patch", "pin"],
       "groupName": "all non-major dependencies",
       "groupSlug": "all-non-major",
       "schedule": ["* 0-5 * * 1"]
@@ -58,8 +70,24 @@
       "prConcurrentLimit": 7
     },
     {
-      "description": "Lockfile maintenance and digest pins have no release timestamp, so a minimum release age keeps their stability check pending forever; they wait on checks alone",
-      "matchUpdateTypes": ["lockFileMaintenance", "pin", "pinDigest", "digest"],
+      "description": "A digest that changed under a version that stayed the same is what a hijacked action or image looks like: it never merges by itself, and Runa leaves what carries this label to the person assigned",
+      "matchUpdateTypes": ["digest"],
+      "automerge": false,
+      "groupName": "changed digests",
+      "groupSlug": "changed-digests",
+      "schedule": ["* 0-5 * * 1"],
+      "addLabels": ["waiting:webber"],
+      "assignees": ["webbertakken"]
+    },
+    {
+      "description": "These have no release timestamp, so an age would keep them pending forever. A pin keeps the version or commit in use, and a changed digest waits for a person",
+      "matchUpdateTypes": ["pin", "pinDigest", "digest"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Cargo obeys the age it is passed as of Rust 1.100. Renovate runs the newest Rust unless a repository pins one, but cannot tell that from the channel \"stable\", and would hold every refresh",
+      "matchManagers": ["cargo"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
       "minimumReleaseAge": null
     }
   ]
