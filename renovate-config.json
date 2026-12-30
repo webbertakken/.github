@@ -18,7 +18,7 @@
   "prHourlyLimit": 20,
   "prConcurrentLimit": 10,
   "description": [
-    "The age: no version younger than three days goes in by itself, direct or indirect. Whoever takes over an account publishes code that runs in CI and at the next install, and such a release is usually found within hours. Three days, not one: a weekly run early on Monday would take what came out on Saturday night, and npm lets an author withdraw a release for 72 hours. Dependabot waits three days as well.",
+    "The age: no version younger than three days goes in by itself, direct or indirect, but for a security fix. Whoever takes over an account publishes code that runs in CI and at the next install, and such a release is usually found within hours. Three days, not one: a weekly run early on Monday would take what came out on Saturday night, and npm lets an author withdraw a release for 72 hours. Dependabot waits three days as well.",
     "The package manager of each repository holds the same age (npmMinimalAgeGate, minimumReleaseAge, global-min-publish-age), also for what is installed by hand. The sync passes it to one that sets none, and holds a lock file refresh for a person where the package manager cannot be seen to obey. The buffer lets the packages of one release, minutes apart, all pass."
   ],
   "minimumReleaseAge": "3 days",
@@ -27,9 +27,13 @@
   "minimumReleaseAgePackageManagerSync": true,
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
-    "description": "A security fix opens at once, and merges by itself once it is old enough. A person can merge it sooner; a package manager that refuses it for its age first needs its exact version named as an exception, in the same pull request",
-    "minimumReleaseAge": "3 days",
-    "internalChecksFilter": "flexible"
+    "description": "A security fix does not wait: patching a known hole goes before the age. It opens at once, takes the lowest version that mends the advisory, and merges by itself once its checks pass, unless it is a major",
+    "minimumReleaseAge": null,
+    "vulnerabilityFixStrategy": "lowest"
+  },
+  "toolSettings": {
+    "description": "npm, pnpm and Cargo let a security fix through their own age. Yarn and Bun cannot be told: there the pull request names its exact version as an exception",
+    "minimumReleaseAgeExcludeSecurityUpdates": true
   },
   "lockFileMaintenance": {
     "description": "Weekly, beside the non-major group: refresh every lockfile within its ranges, so transitive dependencies (where most security alerts sit) move too",
